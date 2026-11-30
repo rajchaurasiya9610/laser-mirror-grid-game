@@ -1,0 +1,6 @@
+{
+  "name": "Laser Mirror Grid",
+  "description": "An optical puzzle game where you place and rotate mirrors, beam splitters, and blockers to guide a laser beam to all target sensors.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

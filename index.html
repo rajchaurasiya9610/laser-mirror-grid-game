@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laser Mirror Grid</title>
+    <meta
+      name="description"
+      content="An optical puzzle game where you place and rotate mirrors, beam splitters, and blockers to guide a laser beam to all target sensors."
+    />
+    <meta property="og:title" content="Laser Mirror Grid" />
+    <meta
+      property="og:description"
+      content="An optical puzzle game where you place and rotate mirrors, beam splitters, and blockers to guide a laser beam to all target sensors."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./script.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-bar">
+        <a href="#workbench" class="brand-wordmark">Laser Mirror Grid</a>
+
+        <nav class="top-nav" aria-label="Game navigation">
+          <button type="button" id="open-levels-btn" class="nav-link">
+            Levels
+          </button>
+          <button type="button" id="open-guide-btn" class="nav-link">
+            How to Play
+          </button>
+          <button
+            type="button"
+            id="toggle-sound-btn"
+            class="nav-link"
+            aria-pressed="true"
+          >
+            Sound: On
+          </button>
+        </nav>
+
+        <div class="top-actions">
+          <button type="button" id="reset-board-btn" class="btn btn-secondary">
+            Reset Level
+          </button>
+        </div>
+      </header>
+
+      <main id="workbench" class="workbench">
+        <section class="board-column" aria-label="Optical puzzle board">
+          <div class="board-header">
+            <div class="level-heading-group">
+              <h1 id="level-title" class="level-title">01. First Reflection</h1>
+              <p id="level-meta" class="level-meta">
+                7×7 Grid · Par 6 moves · Best: Unsolved
+              </p>
+            </div>
+
+            <div class="board-metrics" aria-live="polite">
+              <div class="metric-item">
+                <span class="metric-label">Sensors</span>
+                <span id="sensor-count" class="metric-value tabular-nums">
+                  0 / 1
+                </span>
+              </div>
+              <div class="metric-divider" aria-hidden="true"></div>
+              <div class="metric-item">
+                <span class="metric-label">Moves</span>
+                <span id="move-count" class="metric-value tabular-nums">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="board-frame" class="board-frame">
+            <div id="board-stage" class="board-stage">
+              <div
+                id="grid-cells"
+                class="grid-cells"
+                role="grid"
+                aria-label="Laser grid"
+              ></div>
+              <canvas
+                id="beam-canvas"
+                class="beam-canvas"
+                aria-hidden="true"
+              ></canvas>
+            </div>
+          </div>
+
+          <div class="board-footer">
+            <p class="controls-hint">
+              Click empty cell to place · Click placed piece to rotate 90° ·
+              Right-click to remove
+            </p>
+            <button
+              type="button"
+              id="remove-mode-btn"
+              class="btn btn-ghost"
+              aria-pressed="false"
+            >
+              Remove Mode: Off
+            </button>
+          </div>
+        </section>
+
+        <aside class="panel-column" aria-label="Puzzle controls and components">
+          <div
+            id="solved-banner"
+            class="banner banner-solved"
+            hidden
+            role="status"
+            aria-live="polite"
+          >
+            <div class="banner-header">
+              <div>
+                <h2 class="banner-title">Level Solved</h2>
+                <p id="solved-summary" class="banner-subtitle">
+                  Completed in 6 moves · Par 6
+                </p>
+              </div>
+              <div
+                id="solved-stars"
+                class="stars-row"
+                aria-label="Star rating"
+              ></div>
+            </div>
+            <div class="banner-actions">
+              <button type="button" id="next-level-btn" class="btn btn-primary">
+                Next Level
+              </button>
+              <button
+                type="button"
+                id="replay-level-btn"
+                class="btn btn-secondary"
+              >
+                Replay
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="hazard-banner"
+            class="banner banner-hazard"
+            hidden
+            role="alert"
+            aria-live="assertive"
+          >
+            <h2 class="banner-title">Thermal Fuse Tripped</h2>
+            <p class="banner-subtitle">
+              A laser beam struck a sensitive fuse. Redirect or block the beam
+              before it reaches the fuse.
+            </p>
+          </div>
+
+          <section class="panel-section">
+            <div class="panel-section-header">
+              <h2 class="panel-heading">Optical Components</h2>
+              <button type="button" id="clear-board-btn" class="text-action">
+                Clear Board
+              </button>
+            </div>
+
+            <div
+              id="piece-tray"
+              class="piece-tray"
+              role="radiogroup"
+              aria-label="Available optical components"
+            ></div>
+          </section>
+
+          <section class="panel-section">
+            <div class="panel-section-header">
+              <h2 class="panel-heading">Level Progression</h2>
+              <span id="overall-stars" class="meta-inline tabular-nums">
+                0 / 24 ★
+              </span>
+            </div>
+
+            <p id="level-tip" class="level-tip">
+              Place mirrors along the emitter path and click them to cycle
+              through 90° orientations.
+            </p>
+
+            <div class="level-nav-row">
+              <button
+                type="button"
+                id="prev-level-btn"
+                class="btn btn-secondary"
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                id="browse-levels-btn"
+                class="btn btn-secondary"
+              >
+                All Levels
+              </button>
+              <button
+                type="button"
+                id="skip-level-btn"
+                class="btn btn-secondary"
+              >
+                Next
+              </button>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <div
+      id="levels-modal"
+      class="modal-backdrop"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="levels-modal-title"
+    >
+      <div class="modal-dialog modal-levels">
+        <div class="modal-header">
+          <div>
+            <h2 id="levels-modal-title" class="modal-title">Select Level</h2>
+            <p id="levels-modal-summary" class="modal-subtitle">
+              0 of 8 levels solved
+            </p>
+          </div>
+          <button
+            type="button"
+            class="icon-close-btn"
+            data-close-modal="levels-modal"
+            aria-label="Close level selector"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div id="levels-grid" class="levels-grid"></div>
+
+        <div class="modal-footer">
+          <div id="reset-progress-wrap" class="reset-progress-wrap">
+            <button
+              type="button"
+              id="reset-progress-btn"
+              class="btn btn-ghost-danger"
+            >
+              Reset Progress
+            </button>
+            <div id="confirm-reset-wrap" class="confirm-reset-wrap" hidden>
+              <span class="confirm-label">Clear all saved stars?</span>
+              <button
+                type="button"
+                id="confirm-reset-btn"
+                class="btn btn-danger"
+              >
+                Confirm
+              </button>
+              <button
+                type="button"
+                id="cancel-reset-btn"
+                class="btn btn-secondary"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="guide-modal"
+      class="modal-backdrop"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="guide-modal-title"
+    >
+      <div class="modal-dialog modal-guide">
+        <div class="modal-header">
+          <div>
+            <h2 id="guide-modal-title" class="modal-title">How to Play</h2>
+            <p class="modal-subtitle">
+              Guide the laser beam to illuminate every target sensor.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="icon-close-btn"
+            data-close-modal="guide-modal"
+            aria-label="Close guide"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="guide-body">
+          <div class="guide-block">
+            <h3 class="guide-heading">Controls</h3>
+            <ul class="guide-list">
+              <li>
+                <strong>Place:</strong> Select a component from the tray, then
+                click any empty grid cell.
+              </li>
+              <li>
+                <strong>Rotate:</strong> Click an already placed mirror or
+                splitter to rotate it 90° clockwise.
+              </li>
+              <li>
+                <strong>Remove:</strong> Right-click any placed piece, or enable
+                Remove Mode and click it to return it to your tray.
+              </li>
+              <li>
+                <strong>Shortcuts:</strong> Press <kbd>1</kbd>–<kbd>3</kbd> to
+                pick tools, <kbd>X</kbd> for Remove Mode, and <kbd>R</kbd> to
+                reset.
+              </li>
+            </ul>
+          </div>
+
+          <div class="guide-block">
+            <h3 class="guide-heading">Optical Components</h3>
+            <div class="guide-items">
+              <div class="guide-item">
+                <div class="guide-icon" id="guide-icon-mirror"></div>
+                <div>
+                  <div class="guide-item-title">45° Mirror (Single-Sided)</div>
+                  <p class="guide-item-desc">
+                    Silver face reflects the laser 90°. The dark metal backing
+                    absorbs incoming beams.
+                  </p>
+                </div>
+              </div>
+
+              <div class="guide-item">
+                <div class="guide-icon" id="guide-icon-splitter"></div>
+                <div>
+                  <div class="guide-item-title">Beam Splitter</div>
+                  <p class="guide-item-desc">
+                    Half-silvered prism that transmits half the beam straight
+                    through and reflects half at 90°.
+                  </p>
+                </div>
+              </div>
+
+              <div class="guide-item">
+                <div class="guide-icon" id="guide-icon-blocker"></div>
+                <div>
+                  <div class="guide-item-title">Beam Blocker</div>
+                  <p class="guide-item-desc">
+                    Absorbs stray beams so they do not trip sensitive thermal
+                    fuses.
+                  </p>
+                </div>
+              </div>
+
+              <div class="guide-item">
+                <div class="guide-icon" id="guide-icon-sensor"></div>
+                <div>
+                  <div class="guide-item-title">Target Sensor</div>
+                  <p class="guide-item-desc">
+                    Lights up emerald when struck by a beam. Beams pass cleanly
+                    through sensors.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-close-modal="guide-modal"
+          >
+            Back to Board
+          </button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
